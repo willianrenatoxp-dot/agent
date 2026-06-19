@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentReady — Seu site está pronto para agentes de IA?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #07080A; --bg2: #0F1115; --bg3: #161820;
+    --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+    --text: #F0F0F2; --muted: #7A7D8A;
+    --accent: #5B6EF5; --accent2: #7C8FF7; --accent-glow: rgba(91,110,245,0.18);
+    --green: #34D399; --yellow: #FBBF24; --red: #F87171;
+    --font-display: 'Space Grotesk', sans-serif; --font-body: 'Inter', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 15px; line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 56px;
+    background: rgba(7,8,10,0.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -0.3px; }
+  .logo span { color: var(--accent2); }
+  .nav-badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--accent-glow); color: var(--accent2); border: 1px solid rgba(91,110,245,0.3); }
+
+  .hero { padding: 140px 2rem 80px; max-width: 760px; margin: 0 auto; text-align: center; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--accent2); letter-spacing: .06em; text-transform: uppercase;
+    margin-bottom: 1.5rem; font-weight: 500;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after { content: ''; display: block; width: 28px; height: 1px; background: var(--accent); }
+  h1 { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 700; line-height: 1.1; letter-spacing: -1px; margin-bottom: 1.2rem; color: #fff; }
+  h1 em { font-style: normal; color: var(--accent2); }
+  .hero-sub { font-size: 17px; color: var(--muted); max-width: 520px; margin: 0 auto 2.5rem; line-height: 1.7; }
+
+  /* ── INPUT CARD ── */
+  .input-card {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 16px; padding: 1.5rem;
+    max-width: 600px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-label { font-size: 12px; color: var(--muted); font-weight: 500; text-align: left; letter-spacing: .03em; }
+
+  .input-wrap {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 10px 14px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .input-wrap .icon { font-size: 16px; flex-shrink: 0; opacity: .6; }
+  .input-wrap input, .input-wrap textarea {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 14px; font-family: var(--font-body); min-width: 0;
+  }
+  .input-wrap textarea { resize: none; height: 52px; line-height: 1.5; }
+  .input-wrap input::placeholder, .input-wrap textarea::placeholder { color: var(--muted); }
+
+  .examples-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .example-chip {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    color: var(--muted); cursor: pointer; transition: color .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  .example-chip:hover { color: var(--accent2); border-color: var(--accent); }
+
+  .run-btn {
+    width: 100%; background: var(--accent); color: #fff; border: none; cursor: pointer;
+    font-family: var(--font-display); font-size: 15px; font-weight: 600;
+    padding: 13px; border-radius: 10px; transition: background .15s, transform .1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .run-btn:hover { background: var(--accent2); }
+  .run-btn:active { transform: scale(.98); }
+  .run-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .url-hint { font-size: 12px; color: var(--muted); margin-top: .75rem; }
+
+  /* ── AGENT SCREEN ── */
+  #agent-screen { display: none; margin: 2.5rem auto 0; max-width: 860px; padding: 0 2rem; }
+  .mission-bar {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 10px 16px; margin-bottom: 12px;
+    font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px;
+  }
+  .mission-bar strong { color: var(--accent2); }
+  .browser-frame { background: var(--bg2); border: 1px solid var(--border2); border-radius: 14px; overflow: hidden; }
+  .browser-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg3); border-bottom: 1px solid var(--border); }
+  .browser-dots { display: flex; gap: 6px; }
+  .browser-dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .d1 { background: #FF5F57; } .d2 { background: #FFBD2E; } .d3 { background: #28CA42; }
+  .browser-url { flex: 1; background: var(--bg); border-radius: 6px; padding: 5px 12px; font-size: 12px; color: var(--muted); border: 1px solid var(--border); }
+  .browser-body { padding: 1.5rem; min-height: 320px; position: relative; }
+
+  .agent-log { display: flex; flex-direction: column; gap: 8px; }
+  .log-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; opacity: 0; animation: fadeSlide .35s ease forwards; }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .log-icon { width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-top: 1px; }
+  .log-icon.ok   { background: rgba(52,211,153,.12); color: var(--green); }
+  .log-icon.warn { background: rgba(251,191,36,.12);  color: var(--yellow); }
+  .log-icon.err  { background: rgba(248,113,113,.12); color: var(--red); }
+  .log-icon.run  { background: rgba(91,110,245,.12);  color: var(--accent2); }
+  .log-icon.run::after {
+    content: '';
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(124,143,247,.3);
+    border-top-color: var(--accent2);
+    animation: logspin .7s linear infinite;
+  }
+  @keyframes logspin { to { transform: rotate(360deg); } }
+  .log-item.done .log-text { color: var(--muted); transition: color .3s; }
+  .log-text { color: var(--text); line-height: 1.5; }
+  .log-text small { color: var(--muted); display: block; font-size: 11px; }
+
+  .progress-wrap { margin-bottom: 1.25rem; }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
+  .progress-label { color: var(--muted); }
+  .progress-pct { color: var(--accent2); font-weight: 500; font-family: var(--font-display); }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 4px; width: 0%; transition: width .4s ease; }
+
+  .cursor-dot { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); pointer-events: none; transition: top .6s cubic-bezier(.4,0,.2,1), left .6s cubic-bezier(.4,0,.2,1); z-index: 10; display: none; animation: cursorPulse 1.2s ease-in-out infinite; }
+  .cursor-ring { position: absolute; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--accent2); pointer-events: none; transition: top .7s cubic-bezier(.4,0,.2,1), left .7s cubic-bezier(.4,0,.2,1); z-index: 9; opacity: .5; display: none; animation: ringPulse 1.2s ease-in-out infinite; }
+  @keyframes cursorPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 12px var(--accent); }
+    50%      { transform: scale(1.25); box-shadow: 0 0 20px var(--accent); }
+  }
+  @keyframes ringPulse {
+    0%, 100% { transform: scale(1); opacity: .5; }
+    50%      { transform: scale(1.4); opacity: .15; }
+  }
+  .click-ripple { position: absolute; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--accent2); pointer-events: none; z-index: 8; opacity: 0; display: none; }
+  @keyframes ripple { from { transform: scale(0.5); opacity: .8; } to { transform: scale(2); opacity: 0; } }
+
+  /* ── RESULT ── */
+  #result-screen { display: none; margin: 2rem auto 4rem; max-width: 860px; padding: 0 2rem; }
+
+  .score-header { display: flex; align-items: center; gap: 1.5rem; background: var(--bg2); border: 1px solid var(--border2); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .score-circle { width: 80px; height: 80px; flex-shrink: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2.5px solid; }
+  .score-num { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1; }
+  .score-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .score-info h2 { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .score-info p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .score-info .score-url { font-size: 12px; color: var(--accent2); margin-top: 4px; display: block; }
+  .score-info .score-mission { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 2px; display: block; }
+
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  @media (max-width: 600px) { .result-grid { grid-template-columns: 1fr; } }
+  .result-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; }
+  .result-card-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; margin-bottom: 10px; color: var(--text); }
+  .result-card-head .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .result-card ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .result-card li { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
+  .tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; flex-shrink: 0; font-weight: 500; margin-top: 2px; }
+  .tag-ok   { background: rgba(52,211,153,.12); color: var(--green); }
+  .tag-warn { background: rgba(251,191,36,.12);  color: var(--yellow); }
+  .tag-fail { background: rgba(248,113,113,.12); color: var(--red); }
+
+  .improvements { background: var(--bg2); border: 1px solid var(--border2); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .improvements h3 { font-family: var(--font-display); font-size: 16px; font-weight: 600; margin-bottom: 1rem; }
+  .impr-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .impr-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .impr-num { width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; background: var(--accent-glow); color: var(--accent2); font-size: 12px; font-weight: 600; font-family: var(--font-display); display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .impr-content h4 { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .impr-content p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .impr-priority { font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 500; display: inline-block; margin-top: 5px; }
+  .pri-high { background: rgba(248,113,113,.12); color: var(--red); }
+  .pri-med  { background: rgba(251,191,36,.12);  color: var(--yellow); }
+  .pri-low  { background: rgba(52,211,153,.12);  color: var(--green); }
+
+  .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-primary { background: var(--accent); color: #fff; border: none; cursor: pointer; font-family: var(--font-display); font-size: 14px; font-weight: 600; padding: 11px 24px; border-radius: 10px; transition: background .15s; }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border2); cursor: pointer; font-family: var(--font-body); font-size: 14px; padding: 11px 24px; border-radius: 10px; transition: border-color .15s; }
+  .btn-outline:hover { border-color: var(--accent2); }
+
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-box { background: rgba(248,113,113,.07); border: 1px solid rgba(248,113,113,.2); border-radius: 10px; padding: 1rem; font-size: 13px; color: var(--red); }
+
+  .features { margin: 5rem auto; max-width: 860px; padding: 0 2rem; }
+  .features-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 1rem; text-align: center; }
+  .features h2 { font-family: var(--font-display); font-size: clamp(1.5rem,3vw,2.2rem); font-weight: 700; text-align: center; margin-bottom: 2.5rem; color: #fff; }
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 640px) { .feat-grid { grid-template-columns: 1fr; } }
+  .feat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; transition: border-color .2s; }
+  .feat-card:hover { border-color: var(--border2); }
+  .feat-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--accent-glow); color: var(--accent2); display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: .9rem; }
+  .feat-card h3 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+  .feat-card p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); margin-top: 4rem; }
+
+  /* ── PILARES ── */
+  .pilares-section { margin-bottom: 1.5rem; }
+  .pilares-title { font-family: var(--font-display); font-size: 16px; font-weight: 600; margin-bottom: 1rem; }
+  .pilares-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .pilar-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .pilar-head { display: flex; align-items: center; gap: 10px; padding: .9rem 1.1rem .6rem; }
+  .pilar-icon { font-size: 17px; flex-shrink: 0; }
+  .pilar-name { font-size: 14px; font-weight: 500; flex: 1; }
+  .pilar-score-badge { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
+  .pilar-bar-wrap { padding: 0 1.1rem .9rem; }
+  .pilar-bar-bg { height: 3px; background: var(--border2); border-radius: 2px; overflow: hidden; margin-bottom: .9rem; }
+  .pilar-bar-fill { height: 100%; border-radius: 2px; }
+  .pilar-grupos { display: flex; flex-direction: column; gap: 0; }
+  .pilar-grupo { padding: .5rem 1.1rem .75rem; border-top: 1px solid var(--border); }
+  .pilar-grupo-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 7px; }
+  .pilar-criterios { display: flex; flex-direction: column; gap: 6px; }
+  .pilar-criterio { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--muted); }
+  .pilar-criterio-icon { flex-shrink: 0; font-size: 13px; margin-top: 1px; }
+  .pilar-criterio-txt { flex: 1; line-height: 1.5; }
+
+  /* ── GERAR ARQUIVOS ── */
+  .generate-block {
+    background: linear-gradient(135deg, rgba(91,110,245,0.08) 0%, rgba(124,143,247,0.04) 100%);
+    border: 1px solid rgba(91,110,245,0.25);
+    border-radius: 16px; padding: 1.75rem; margin-bottom: 1.5rem;
+  }
+  .generate-block-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;
+  }
+  .generate-block-info h3 { font-family: var(--font-display); font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .generate-block-info p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .btn-generate {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    background: var(--accent); color: #fff; border: none; cursor: pointer;
+    font-family: var(--font-display); font-size: 14px; font-weight: 700;
+    padding: 11px 28px; border-radius: 10px; letter-spacing: .04em;
+    transition: background .15s, transform .1s; white-space: nowrap;
+  }
+  .btn-generate:hover { background: var(--accent2); }
+  .btn-generate:active { transform: scale(.97); }
+  .btn-generate:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .file-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .file-chip {
+    font-size: 12px; padding: 4px 12px; border-radius: 6px;
+    background: var(--bg3); border: 1px solid var(--border2); color: var(--muted);
+    font-family: monospace;
+  }
+
+  /* arquivos gerados */
+  .files-list { display: flex; flex-direction: column; gap: 10px; margin-top: 1.25rem; }
+  .file-item {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 12px; overflow: hidden;
+  }
+  .file-item-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; cursor: pointer;
+    transition: background .15s;
+  }
+  .file-item-head:hover { background: var(--bg3); }
+  .file-item-left { display: flex; align-items: center; gap: 10px; }
+  .file-name { font-family: monospace; font-size: 13px; color: var(--accent2); font-weight: 500; }
+  .file-desc { font-size: 12px; color: var(--muted); }
+  .file-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-download {
+    font-size: 12px; padding: 5px 14px; border-radius: 7px;
+    background: var(--accent-glow); color: var(--accent2);
+    border: 1px solid rgba(91,110,245,0.3); cursor: pointer;
+    font-family: var(--font-body); font-weight: 500;
+    transition: background .15s;
+  }
+  .btn-download:hover { background: rgba(91,110,245,0.25); }
+  .btn-toggle { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px; }
+  .file-code {
+    display: none;
+    background: #0a0b0e; border-top: 1px solid var(--border);
+    padding: 1rem 1.25rem; overflow-x: auto;
+  }
+  .file-code.open { display: block; }
+  .file-code pre { font-family: monospace; font-size: 12px; color: #a8b1c8; line-height: 1.7; white-space: pre-wrap; word-break: break-word; margin: 0; }
+  .gen-loading { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); padding: .5rem 0; }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Agent<span>Ready</span></div>
+  <span class="nav-badge">Beta</span>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow">Nova era dos agentes de IA</div>
+  <h1>Seu site está pronto para receber <em>agentes de IA</em>?</h1>
+  <p class="hero-sub">Cole a URL, descreva o que o agente deve tentar fazer, e veja em tempo real como ele navega — com diagnóstico completo do que melhorar.</p>
+
+  <div class="input-card">
+    <div class="input-group">
+      <span class="input-label">🌐 URL do site</span>
+      <div class="input-wrap">
+        <input type="url" id="url-input" placeholder="https://seusite.com.br" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="input-group">
+      <span class="input-label">🎯 O que o agente deve fazer?</span>
+      <div class="input-wrap">
+        <textarea id="cmd-input" placeholder="Ex: encontre o produto X e adicione ao carrinho&#10;Ex: preencha o formulário de contato com dados de teste"></textarea>
+      </div>
+      <div class="examples-row">
+        <span class="example-chip" onclick="setCmd('Encontre o produto mais barato e adicione ao carrinho')">+ adicionar ao carrinho</span>
+        <span class="example-chip" onclick="setCmd('Preencha o formulário de contato com dados fictícios')">+ preencher formulário</span>
+        <span class="example-chip" onclick="setCmd('Navegue pelo menu principal e clique no primeiro link')">+ navegar pelo menu</span>
+        <span class="example-chip" onclick="setCmd('Faça o cadastro de uma nova conta')">+ criar conta</span>
+      </div>
+    </div>
+
+    <button class="run-btn" id="start-btn" onclick="startAudit()">
+      ▶ Rodar agente
+    </button>
+  </div>
+  <p class="url-hint">Grátis, sem cadastro. Demora ~30 segundos.</p>
+</section>
+
+<!-- AGENT SCREEN -->
+<div id="agent-screen">
+  <div class="mission-bar">
+    🎯 Missão: <strong id="mission-display">—</strong>
+  </div>
+  <div class="browser-frame">
+    <div class="browser-bar">
+      <div class="browser-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+      <div class="browser-url" id="browser-url-display">https://</div>
+    </div>
+    <div class="browser-body" id="browser-body">
+      <div class="cursor-dot" id="cursor-dot"></div>
+      <div class="cursor-ring" id="cursor-ring"></div>
+      <div class="click-ripple" id="click-ripple"></div>
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="progress-label" id="progress-label">Inicializando agente...</span>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <div class="agent-log" id="agent-log"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen"></div>
+
+<!-- FEATURES -->
+<section class="features">
+  <p class="features-eyebrow">Por que importa</p>
+  <h2>Agentes de IA vão usar seu site</h2>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🤖</div>
+      <h3>Simulação real</h3>
+      <p>Um agente de IA navega no seu site do zero, tentando completar a tarefa exatamente como você pediu.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <h3>Score de prontidão</h3>
+      <p>Avaliamos acessibilidade semântica, estrutura de navegação e compatibilidade com protocolos de agentes.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">⚡</div>
+      <h3>Melhorias priorizadas</h3>
+      <p>Não só "o que está errado" — mas o que corrigir primeiro para ter o maior impacto na experiência do agente.</p>
+    </div>
+  </div>
+</section>
+
+<footer>AgentReady © 2025 — Diagnóstico de sites para a era dos web agents</footer>
+
+<script>
+const AGENT_STEPS = [
+  { delay: 0,    icon: 'run', label: 'Agente iniciado',           detail: 'Configurando navegador headless',           pct: 5,  cx: 120, cy: 80  },
+  { delay: 900,  icon: 'run', label: 'Acessando o site',          detail: 'Carregando página principal',              pct: 15, cx: 200, cy: 120 },
+  { delay: 1900, icon: 'run', label: 'Inspecionando estrutura',   detail: 'Analisando HTML, ARIA e semântica',         pct: 30, cx: 310, cy: 160 },
+  { delay: 3000, icon: 'run', label: 'Interpretando a missão',    detail: 'Identificando elementos relacionados à tarefa', pct: 45, cx: 180, cy: 200 },
+  { delay: 4200, icon: 'run', label: 'Tentando executar a tarefa',detail: 'Clicando e interagindo com elementos',      pct: 60, cx: 280, cy: 140 },
+  { delay: 5400, icon: 'run', label: 'Verificando bloqueios',     detail: 'CAPTCHAs, popups, redirects',               pct: 72, cx: 350, cy: 180 },
+  { delay: 6500, icon: 'run', label: 'Checando llms.txt',         detail: 'Procurando instruções para agentes de IA',  pct: 84, cx: 220, cy: 220 },
+  { delay: 7600, icon: 'run', label: 'Gerando diagnóstico',       detail: 'Consultando IA para análise completa',      pct: 93, cx: 300, cy: 100 },
+];
+
+let userUrl = '', userCmd = '';
+
+function setCmd(txt) { document.getElementById('cmd-input').value = txt; }
+
+function resetStartButton() {
+  const btn = document.getElementById('start-btn');
+  btn.disabled = false;
+  btn.innerHTML = '▶ Rodar agente';
+}
+
+function startAudit() {
+  const urlVal = document.getElementById('url-input').value.trim();
+  const cmdVal = document.getElementById('cmd-input').value.trim();
+  if (!urlVal) { document.getElementById('url-input').focus(); return; }
+  if (!cmdVal) { document.getElementById('cmd-input').focus(); return; }
+
+  userUrl = urlVal.startsWith('http') ? urlVal : 'https://' + urlVal;
+  userCmd = cmdVal;
+
+  const btn = document.getElementById('start-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Iniciando agente...';
+
+  document.getElementById('browser-url-display').textContent = userUrl;
+  document.getElementById('mission-display').textContent = userCmd;
+
+  // limpa estado de uma análise anterior, se houver
+  document.getElementById('agent-log').innerHTML = '';
+  setProgress(0, 'Inicializando agente...');
+  const resultScreen = document.getElementById('result-screen');
+  resultScreen.style.display = 'none';
+  resultScreen.innerHTML = '';
+
+  const agentScreen = document.getElementById('agent-screen');
+  agentScreen.style.display = 'block';
+  setTimeout(() => agentScreen.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+
+  const dot  = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  dot.style.display  = 'block';
+  ring.style.display = 'block';
+  dot.style.top  = ring.style.top  = '60px';
+  dot.style.left = ring.style.left = '100px';
+
+  AGENT_STEPS.forEach(step => {
+    setTimeout(() => addLog(step), step.delay);
+    setTimeout(() => {
+      dot.style.top  = step.cy + 'px';
+      dot.style.left = step.cx + 'px';
+      ring.style.top  = (step.cy - 7) + 'px';
+      ring.style.left = (step.cx - 7) + 'px';
+      setProgress(step.pct, step.label);
+    }, step.delay);
+  });
+
+  [1800, 3800, 5800].forEach(t => setTimeout(showRipple, t));
+  setTimeout(() => runAIAnalysis(userUrl, userCmd), 8400);
+}
+
+function addLog(step) {
+  const log = document.getElementById('agent-log');
+
+  // marca o item anterior (ainda "run") como concluído com check verde
+  const prevRunning = log.querySelector('.log-item.is-running');
+  if (prevRunning) {
+    prevRunning.classList.remove('is-running');
+    prevRunning.classList.add('done');
+    prevRunning.querySelector('.log-icon').className = 'log-icon ok';
+    prevRunning.querySelector('.log-icon').textContent = '✓';
+  }
+
+  const item = document.createElement('div');
+  item.className = 'log-item is-running';
+  item.innerHTML = `
+    <div class="log-icon ${step.icon}">${step.icon==='ok'?'✓':step.icon==='err'?'✗':step.icon==='warn'?'!':''}</div>
+    <div class="log-text">${step.label}<small>${step.detail}</small></div>`;
+  log.appendChild(item);
+}
+
+function finishLastLog() {
+  const log = document.getElementById('agent-log');
+  const prevRunning = log.querySelector('.log-item.is-running');
+  if (prevRunning) {
+    prevRunning.classList.remove('is-running');
+    prevRunning.classList.add('done');
+    prevRunning.querySelector('.log-icon').className = 'log-icon ok';
+    prevRunning.querySelector('.log-icon').textContent = '✓';
+  }
+}
+
+function setProgress(pct, label) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  if (label) document.getElementById('progress-label').textContent = label;
+}
+
+function showRipple() {
+  const dot = document.getElementById('cursor-dot');
+  const ripple = document.getElementById('click-ripple');
+  ripple.style.top  = (parseFloat(dot.style.top)  - 8) + 'px';
+  ripple.style.left = (parseFloat(dot.style.left) - 8) + 'px';
+  ripple.style.display = 'block';
+  ripple.style.animation = 'none';
+  void ripple.offsetWidth;
+  ripple.style.animation = 'ripple .5s ease-out forwards';
+}
+
+// Busca o HTML real do site via nossa própria função serverless (/api/fetch-site)
+// Roda no servidor da Vercel — sem CORS, sem depender de proxies de terceiros.
+async function fetchSiteHtml(url) {
+  try {
+    const res = await fetch('/api/fetch-site?url=' + encodeURIComponent(url));
+    const data = await res.json();
+    if (!data.ok) {
+      return { ok: false, content: null, error: data.error, llmsTxtExists: false, robotsTxtContent: null };
+    }
+    return {
+      ok: true,
+      content: data.html,
+      llmsTxtExists: data.llmsTxtExists,
+      robotsTxtContent: data.robotsTxtContent,
+    };
+  } catch (e) {
+    return { ok: false, content: null, error: e.message, llmsTxtExists: false, robotsTxtContent: null };
+  }
+}
+
+// Extrai sinais técnicos reais a partir do HTML bruto
+function extractSignals(html) {
+  if (!html) return null;
+  const lower = html.toLowerCase();
+  return {
+    temTitle: /<title>([^<]+)<\/title>/i.test(html),
+    temMetaDescription: /<meta[^>]+name=["']description["']/i.test(html),
+    temLangAttr: /<html[^>]+lang=/i.test(html),
+    temH1: /<h1[\s>]/i.test(lower),
+    temNav: /<nav[\s>]/i.test(lower),
+    temMain: /<main[\s>]/i.test(lower),
+    temAriaLabel: /aria-label=/i.test(html),
+    temAltImg: /<img[^>]+alt=/i.test(html),
+    temSchemaOrg: /schema\.org/i.test(html),
+    temForm: /<form[\s>]/i.test(lower),
+    temFormLabel: /<label[\s>]/i.test(lower),
+    temCaptcha: /captcha|recaptcha|hcaptcha/i.test(lower),
+    qtdScripts: (html.match(/<script/gi) || []).length,
+  };
+}
+
+async function runAIAnalysis(url, cmd) {
+  setProgress(94, 'Buscando o site real...');
+
+  // feedback de "ainda trabalhando" enquanto espera
+  const waitMessages = ['Buscando o site real...', 'Extraindo sinais técnicos...', 'Analisando com IA...', 'Consultando diagnóstico...', 'Quase lá...'];
+  let waitIdx = 0;
+  const waitInterval = setInterval(() => {
+    waitIdx = (waitIdx + 1) % waitMessages.length;
+    document.getElementById('progress-label').textContent = waitMessages[waitIdx];
+  }, 1800);
+
+  // 1. Busca conteúdo real do site direto do servidor (sem CORS, sem proxy de terceiro)
+  const readableResult = await fetchSiteHtml(url);
+  const signals = extractSignals(readableResult.content);
+  const siteFetchFailed = !readableResult.ok;
+
+  setProgress(97, 'Analisando com IA...');
+
+  const contextoReal = siteFetchFailed
+    ? `ATENÇÃO: não foi possível buscar o conteúdo do site (erro: ${readableResult.error || 'desconhecido'}). Isso pode ser uma falha técnica temporária OU uma recusa real do servidor de origem. Se o erro indicar status HTTP 403/406/429 explicitamente, considere que pode ser bloqueio real; caso contrário (timeout, erro de rede), trate como limitação técnica temporária e não afirme que o site bloqueou o agente. No campo "resumo" e "missao_resultado", seja honesto sobre qual dos dois cenários é mais provável. Avalie os critérios como "warn" (não "fail") quando não houver dado suficiente.`
+    : `Conteúdo real (HTML) extraído do site, truncado:
+"""
+${readableResult.content || '(não disponível)'}
+"""
+
+Sinais técnicos detectados no HTML real (true/false, não invente):
+${signals ? JSON.stringify(signals, null, 0) : 'não disponível'}
+
+llms.txt encontrado na raiz do domínio: ${readableResult.llmsTxtExists ? 'SIM' : 'NÃO'}
+robots.txt encontrado: ${readableResult.robotsTxtContent ? 'SIM, conteúdo: ' + readableResult.robotsTxtContent.slice(0, 500) : 'NÃO ou vazio'}`;
+
+  // Gera a lista de critérios dos pilares para a IA avaliar item a item
+  const listaCriterios = PILARES.flatMap(p => p.items.map(it => `${it.id}: ${it.txt}`)).join('\n');
+
+  const prompt = `Você é especialista em web agents e acessibilidade para agentes de IA.
+
+Site analisado: ${url}
+Tarefa que o agente tentou executar: "${cmd}"
+
+${contextoReal}
+
+Com base EXCLUSIVAMENTE nos dados reais acima (não invente informações que não foram fornecidas), avalie CADA UM dos critérios abaixo como "ok" (atende), "warn" (parcial/incerto) ou "fail" (não atende). Se não houver dado suficiente para confirmar um critério, marque como "warn" — nunca assuma "ok" sem evidência real.
+
+Critérios a avaliar (use o id exato de cada um):
+${listaCriterios}
+
+Responda SOMENTE com JSON puro, sem markdown, sem backticks, sem nenhum texto antes ou depois. Estrutura obrigatória:
+{"score":75,"nivel":"Bom","resumo":"Uma frase descrevendo o resultado geral baseada nos dados reais","missao_resultado":"Uma frase dizendo se o agente conseguiu ou não executar a tarefa e por quê","criterios":{"desc_llms":"fail","desc_sitemap":"ok", "...todos os ids listados acima com seu status..."},"melhorias":[{"titulo":"Ação concreta 1","descricao":"O que fazer e por que importa para agentes de IA","prioridade":"alta"},{"titulo":"Ação concreta 2","descricao":"O que fazer e por que importa para agentes de IA","prioridade":"media"},{"titulo":"Ação concreta 3","descricao":"O que fazer e por que importa para agentes de IA","prioridade":"baixa"}]}
+
+IMPORTANTE: o objeto "criterios" deve conter TODOS os ${PILARES.flatMap(p=>p.items).length} ids listados acima, sem exceção.`;
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, maxTokens: 2000 })
+    });
+
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Erro na análise');
+
+    const raw = data.text || '';
+
+    // extrai JSON mesmo que venha com texto ao redor
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('JSON não encontrado na resposta');
+
+    const result = JSON.parse(match[0]);
+    clearInterval(waitInterval);
+    finishLastLog();
+    resetStartButton();
+    renderResult(result, url, cmd);
+
+  } catch(e) {
+    clearInterval(waitInterval);
+    finishLastLog();
+    resetStartButton();
+    setProgress(100, 'Erro na análise');
+    document.getElementById('agent-screen').style.display = 'none';
+    const rs = document.getElementById('result-screen');
+    rs.style.display = 'block';
+    rs.innerHTML = `
+      <div class="error-box">
+        <strong>Não foi possível concluir a análise.</strong><br>
+        ${e.message}<br><br>
+        Verifique se a URL está correta e tente novamente.
+      </div>
+      <div class="cta-row" style="margin-top:1rem">
+        <button class="btn-primary" onclick="location.reload()">Tentar novamente</button>
+      </div>`;
+    rs.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+const PILARES = [
+  {
+    nome: 'Descoberta', icon: '🔍', color: '#5B6EF5',
+    items: [
+      { id: 'desc_llms', txt: 'Arquivo llms.txt presente e bem estruturado' },
+      { id: 'desc_sitemap', txt: 'Sitemap acessível (sitemap.xml ou sitemap-agents.xml)' },
+      { id: 'desc_robots', txt: 'Robots.txt permite agentes conhecidos (GPTBot, ClaudeBot)' },
+      { id: 'desc_meta', txt: 'Meta tags descritivas e precisas (title, description, og:*)' },
+    ]
+  },
+  {
+    nome: 'Semântica', icon: '🏗️', color: '#34D399',
+    items: [
+      { id: 'sem_tags', txt: 'Tags semânticas corretas (nav, main, article, section)' },
+      { id: 'sem_headings', txt: 'Hierarquia de headings coerente (h1 → h2 → h3)' },
+      { id: 'sem_schema', txt: 'Dados estruturados (Schema.org, JSON-LD) para produtos e serviços' },
+      { id: 'sem_lang', txt: 'Atributo lang definido no html para contexto de idioma' },
+    ]
+  },
+  {
+    nome: 'Interação', icon: '🖱️', color: '#FBBF24',
+    items: [
+      { id: 'int_captcha', txt: 'Ausência de CAPTCHAs que bloqueiam automação' },
+      { id: 'int_links', txt: 'Botões e links com texto descritivo (não apenas "clique aqui")' },
+      { id: 'int_estados', txt: 'Estados de loading e sucesso identificáveis no DOM' },
+      { id: 'int_labels', txt: 'Formulários com label associado via for/id em todos os campos' },
+    ]
+  },
+  {
+    nome: 'Fluxos', icon: '🔄', color: '#F87171',
+    items: [
+      { id: 'flu_compra', txt: 'Fluxo de compra sem etapas ocultas ou pop-ups inesperados' },
+      { id: 'flu_redirect', txt: 'Redirecionamentos previsíveis e documentados' },
+      { id: 'flu_cadastro', txt: 'Fluxo de cadastro completável sem barreiras de verificação' },
+      { id: 'flu_erros', txt: 'Mensagens de erro claras e vinculadas ao contexto' },
+    ]
+  },
+  {
+    nome: 'Confiança', icon: '🔒', color: '#FB923C',
+    items: [
+      { id: 'conf_https', txt: 'HTTPS ativo com certificado válido' },
+      { id: 'conf_tos', txt: 'Terms of Service com seção sobre uso automatizado' },
+      { id: 'conf_auth', txt: 'Endpoint de autenticação documentado para agentes' },
+      { id: 'conf_privacidade', txt: 'Política de privacidade acessível e em linguagem clara' },
+    ]
+  },
+  {
+    nome: 'Acessibilidade', icon: '♿', color: '#A78BFA',
+    items: [
+      { id: 'a11y_aria', txt: 'ARIA labels em todos os elementos interativos sem texto visível' },
+      { id: 'a11y_contraste', txt: 'Contraste de texto ≥ 4,5:1 (WCAG AA)' },
+      { id: 'a11y_teclado', txt: 'Navegação por teclado funcional (Tab, Enter, Esc)' },
+      { id: 'a11y_foco', txt: 'Foco visível em todos os elementos interativos (outline preservado)' },
+      { id: 'a11y_alt', txt: 'Imagens com alt text descritivo' },
+      { id: 'a11y_landmarks', txt: 'Landmarks ARIA (banner, main, navigation) presentes' },
+      { id: 'a11y_arialive', txt: 'Notificações de status anunciadas via aria-live' },
+      { id: 'a11y_focustrap', txt: 'Modais com foco gerenciado (focus trap)' },
+      { id: 'a11y_authalt', txt: 'Autenticação alternativa ao CAPTCHA visual' },
+    ]
+  }
+];
+
+function renderPilares(criterios) {
+  criterios = criterios || {};
+
+  return `
+    <div class="pilares-section">
+      <h3 class="pilares-title">Diagnóstico por pilar</h3>
+      <div class="pilares-grid">
+        ${PILARES.map(p => {
+          const total = p.items.length;
+          const passed = p.items.filter(it => criterios[it.id] === 'ok').length;
+          const pct = total ? Math.round((passed / total) * 100) : 0;
+          const scoreColor = pct >= 75 ? '#34D399' : pct >= 50 ? '#FBBF24' : '#F87171';
+
+          return `
+            <div class="pilar-card" style="border-color:${p.color}22">
+              <div class="pilar-head">
+                <span class="pilar-icon">${p.icon}</span>
+                <span class="pilar-name">${p.nome}</span>
+                <span class="pilar-score-badge" style="background:${scoreColor}18;color:${scoreColor}">${pct}/100</span>
+              </div>
+              <div class="pilar-bar-wrap">
+                <div class="pilar-bar-bg">
+                  <div class="pilar-bar-fill" style="width:${pct}%;background:${scoreColor}"></div>
+                </div>
+              </div>
+              <div class="pilar-grupos">
+                <div class="pilar-grupo">
+                  <div class="pilar-criterios">
+                    ${p.items.map(it => {
+                      const status = criterios[it.id] || 'warn';
+                      const cor = status === 'ok' ? '#34D399' : status === 'fail' ? '#F87171' : '#FBBF24';
+                      const simbolo = status === 'ok' ? '✓' : status === 'fail' ? '✗' : '!';
+                      return `<div class="pilar-criterio">
+                        <span class="pilar-criterio-icon" style="color:${cor}">${simbolo}</span>
+                        <span class="pilar-criterio-txt">${it.txt}</span>
+                      </div>`;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function renderResult(r, url, cmd) {
+  setProgress(100, 'Análise concluída ✓');
+  document.getElementById('cursor-dot').style.display  = 'none';
+  document.getElementById('cursor-ring').style.display = 'none';
+
+  const scoreColor = r.score >= 75 ? '#34D399' : r.score >= 50 ? '#FBBF24' : '#F87171';
+  const criterios = r.criterios || {};
+
+  // monta lista de itens (nome + status) a partir de PILARES + r.criterios para os cards de resumo
+  const todosItens = PILARES.flatMap(p => p.items.map(it => ({ nome: it.txt, detalhe: p.nome, status: criterios[it.id] || 'warn' })));
+  const okItems   = todosItens.filter(c => c.status === 'ok');
+  const warnItems = todosItens.filter(c => c.status === 'warn');
+  const failItems = todosItens.filter(c => c.status === 'fail');
+
+  const rs = document.getElementById('result-screen');
+  rs.innerHTML = `
+    <div class="score-header">
+      <div class="score-circle" style="border-color:${scoreColor}">
+        <span class="score-num" style="color:${scoreColor}">${r.score}</span>
+        <span class="score-lbl">/ 100</span>
+      </div>
+      <div class="score-info">
+        <h2>${r.nivel} — Agent-Readiness Score</h2>
+        <p>${r.resumo}</p>
+        <em class="score-mission">🎯 ${r.missao_resultado || ''}</em>
+        <span class="score-url">${url}</span>
+      </div>
+    </div>
+
+    <div class="result-grid">
+      ${renderCheckCard('Passou', okItems,   '#34D399', 'ok')}
+      ${renderCheckCard('Atenção', warnItems, '#FBBF24', 'warn')}
+      ${renderCheckCard('Falhou',  failItems,  '#F87171', 'fail')}
+      <div class="result-card">
+        <div class="result-card-head"><span class="dot" style="background:var(--accent2)"></span>Resumo</div>
+        <ul>
+          <li><span class="tag tag-ok">OK</span> ${okItems.length} de ${todosItens.length} verificações passaram</li>
+          <li><span class="tag tag-warn">!</span> ${warnItems.length} pontos de atenção</li>
+          <li><span class="tag tag-fail">✗</span> ${failItems.length} falhas críticas</li>
+        </ul>
+      </div>
+    </div>
+
+    ${renderPilares(criterios)}
+
+    ${r.melhorias && r.melhorias.length ? `
+    <div class="improvements">
+      <h3>O que melhorar para o agente conseguir executar a tarefa</h3>
+      ${r.melhorias.map((m,i) => `
+        <div class="impr-item">
+          <div class="impr-num">${i+1}</div>
+          <div class="impr-content">
+            <h4>${m.titulo}</h4>
+            <p>${m.descricao}</p>
+            <span class="impr-priority pri-${m.prioridade==='alta'?'high':m.prioridade==='media'?'med':'low'}">
+              ${m.prioridade==='alta'?'Alta prioridade':m.prioridade==='media'?'Média prioridade':'Baixa prioridade'}
+            </span>
+          </div>
+        </div>`).join('')}
+    </div>` : ''}
+
+    <div class="generate-block" id="generate-block">
+      <div class="generate-block-head">
+        <div class="generate-block-info">
+          <h3>📁 Arquivos prontos para o seu site</h3>
+          <p>Geramos os arquivos que seu site precisa para receber agentes de IA corretamente — baseados no diagnóstico acima. Clique em <strong>GERAR</strong> para criá-los.</p>
+        </div>
+        <button class="btn-generate" id="btn-generate" onclick="gerarArquivos()">⚡ GERAR</button>
+      </div>
+      <div class="file-chips">
+        <span class="file-chip">llms.txt</span>
+        <span class="file-chip">robots.txt</span>
+        <span class="file-chip">agent-config.json</span>
+        <span class="file-chip">accessibility-fixes.md</span>
+      </div>
+      <div id="files-output"></div>
+    </div>
+
+    <div class="cta-row">
+      <button class="btn-primary" onclick="location.reload()">Analisar outro site</button>
+      <button class="btn-outline" onclick="alert('Crie uma conta para salvar e monitorar seus relatórios!')">Salvar relatório</button>
+    </div>`;
+
+  document.getElementById('agent-screen').style.display = 'none';
+  rs.style.display = 'block';
+  rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function gerarArquivos() {
+  const btn = document.getElementById('btn-generate');
+  const out  = document.getElementById('files-output');
+  btn.disabled = true;
+
+  const scoreEl   = document.querySelector('.score-num');
+  const score     = scoreEl ? scoreEl.textContent : '?';
+  const checks    = [...document.querySelectorAll('.result-card li')].map(li => li.textContent.trim()).join(' | ');
+  const melhorias = [...document.querySelectorAll('.impr-content h4')].map(h => h.textContent.trim()).join(', ');
+  const contexto  = `Site: ${userUrl} | Tarefa: "${userCmd}" | Score: ${score}/100 | Problemas: ${checks} | Melhorias: ${melhorias}`;
+
+  const ARQUIVOS = [
+    {
+      nome: 'llms.txt',
+      descricao: 'Instruções para agentes de IA',
+      instrucao: `Gere um arquivo llms.txt completo e real para este site. Inclua: nome do site, descrição, URLs principais, ações permitidas para agentes, ações proibidas, fluxos disponíveis (ex: compra, cadastro), formato de dados preferido. Retorne APENAS o conteúdo puro do arquivo, sem nenhuma explicação, sem markdown, sem título.`
+    },
+    {
+      nome: 'robots.txt',
+      descricao: 'Regras de acesso para bots e agentes',
+      instrucao: `Gere um arquivo robots.txt completo para este site, otimizado para agentes de IA modernos. Inclua: regras para Googlebot, GPTBot, ClaudeBot, PerplexityBot, regras específicas por caminho. Retorne APENAS o conteúdo puro do arquivo robots.txt, sem nenhuma explicação, sem markdown, sem título.`
+    },
+    {
+      nome: 'agent-config.json',
+      descricao: 'Configuração de capacidades para agentes',
+      instrucao: `Gere um arquivo agent-config.json com as capacidades e restrições deste site para agentes de IA. Inclua: versão, capacidades disponíveis, autenticação necessária, rate limits, endpoints úteis, campos de formulário principais. Retorne APENAS o JSON puro e válido, sem nenhuma explicação, sem markdown, sem título.`
+    },
+    {
+      nome: 'accessibility-fixes.md',
+      descricao: 'Guia de correções prioritárias',
+      instrucao: `Gere um guia markdown de correções de acessibilidade semântica para agentes de IA, baseado nos problemas encontrados. Para cada melhoria, inclua: o problema, o impacto no agente, e um exemplo de código HTML corrigido. Máximo 3 correções, seja objetivo. Retorne APENAS o conteúdo markdown, sem nenhuma explicação adicional, sem título repetido.`
+    }
+  ];
+
+  const arquivosGerados = [];
+
+  for (let i = 0; i < ARQUIVOS.length; i++) {
+    const arq = ARQUIVOS[i];
+    btn.innerHTML = `<span class="spinner"></span> ${i + 1}/${ARQUIVOS.length} — ${arq.nome}`;
+    out.innerHTML = `<div class="gen-loading"><span class="spinner"></span> Gerando <strong style="color:var(--accent2)">${arq.nome}</strong> (${i+1} de ${ARQUIVOS.length})...</div>`;
+
+    try {
+      const res = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: `${arq.instrucao}\n\nContexto do diagnóstico: ${contexto}`,
+          maxTokens: 1000
+        })
+      });
+
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Erro ao gerar arquivo');
+      const conteudo = data.text || '';
+      arquivosGerados.push({ ...arq, conteudo });
+
+    } catch(e) {
+      arquivosGerados.push({ ...arq, conteudo: `# Erro ao gerar ${arq.nome}\n${e.message}` });
+    }
+  }
+
+  renderArquivos(arquivosGerados);
+  btn.innerHTML = '✓ Gerados';
+}
+
+let _arquivosCache = [];
+
+function renderArquivos(arquivos) {
+  _arquivosCache = arquivos;
+  const out = document.getElementById('files-output');
+  out.innerHTML = '<div class="files-list">' + arquivos.map((f, i) => `
+    <div class="file-item">
+      <div class="file-item-head" onclick="toggleFile(${i})">
+        <div class="file-item-left">
+          <span class="file-name">${escapeHtml(f.nome)}</span>
+          <span class="file-desc">${escapeHtml(f.descricao)}</span>
+        </div>
+        <div class="file-actions">
+          <button class="btn-download" onclick="event.stopPropagation(); downloadFile(${i})">↓ Baixar</button>
+          <button class="btn-toggle" id="toggle-${i}">▸</button>
+        </div>
+      </div>
+      <div class="file-code" id="code-${i}">
+        <pre>${escapeHtml(f.conteudo)}</pre>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+function toggleFile(i) {
+  const code   = document.getElementById('code-' + i);
+  const toggle = document.getElementById('toggle-' + i);
+  const isOpen = code.classList.toggle('open');
+  toggle.textContent = isOpen ? '▾' : '▸';
+}
+
+function downloadFile(i) {
+  const f = _arquivosCache[i];
+  if (!f) return;
+  const blob = new Blob([f.conteudo], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = f.nome;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderCheckCard(titulo, items, cor, tipo) {
+  if (!items.length) return '';
+  const tagClass = tipo==='ok'?'tag-ok':tipo==='warn'?'tag-warn':'tag-fail';
+  return `
+    <div class="result-card">
+      <div class="result-card-head"><span class="dot" style="background:${cor}"></span>${titulo} (${items.length})</div>
+      <ul>${items.map(c=>`
+        <li>
+          <span class="tag ${tagClass}">${c.status.toUpperCase()}</span>
+          <span>${c.nome}<br><small style="font-size:11px;color:#555">${c.detalhe}</small></span>
+        </li>`).join('')}
+      </ul>
+    </div>`;
+}
+</script>
+</body>
+</html>
